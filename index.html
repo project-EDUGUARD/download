@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduGuard - 학생 관리용 검색 차단 앱</title>
+<meta name="claude:search" content="EduGuard 다운로드 사이트. 학교·학원에서 학생 기기의 검색을 차단하고 관리하는 앱으로, 학생용 Android 앱과 관리자용 Windows 앱을 내려받는다. 검정 배경의 애플 스타일 다크 랜딩 페이지이며 슬라이드쇼, 차단 데모, FAQ가 있다.">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#000;--card:rgba(22,22,26,.72);--line:rgba(255,255,255,.08);
+  --blue:#0071e3;--glow:#2997ff;--purple:#9d4edd;--gold:#f59e0b;
+  --text:#f5f5f7;--mute:#86868b;--dim:#515154;--nav:68px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",Roboto,sans-serif;
+}
+html{scroll-behavior:smooth;background:var(--bg);color:var(--text)}
+body{font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.6;overflow-x:hidden;min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* 스플래시 */
+.splash{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s,visibility .8s}
+.splash.off{opacity:0;visibility:hidden;pointer-events:none}
+.splash b{font-size:clamp(34px,8vw,60px);font-weight:800;letter-spacing:-1px;margin-bottom:24px;animation:breathe 2s ease-in-out infinite alternate}.splash .grad{background:linear-gradient(135deg,#fff,var(--glow));-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash i{display:block;width:180px;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.splash i::after{content:"";display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--purple));animation:load 1.7s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes breathe{from{transform:scale(.98);opacity:.8}to{transform:scale(1.02);opacity:1}}
+@keyframes load{50%{width:70%}to{width:100%}}
+
+/* 배경 */
+.amb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.amb i{position:absolute;border-radius:50%;filter:blur(140px);opacity:.16;animation:pg 10s ease-in-out infinite alternate}
+.amb i:first-child{top:-10%;left:30%;width:500px;height:500px;background:var(--blue)}
+.amb i:last-child{bottom:10%;right:8%;width:600px;height:600px;background:var(--purple)}
+@keyframes pg{to{transform:scale(1.15) translate(-20px,20px);opacity:.24}}
+
+/* 내비게이션 */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:calc(var(--nav) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 32px 0;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.65);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}.brand .grad{background:linear-gradient(135deg,#fff,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.menu{display:flex;gap:28px;list-style:none}
+.menu a{font-size:14px;font-weight:500;color:var(--mute);transition:color .3s}
+.menu a:hover{color:var(--text)}
+.pill{display:inline-block;padding:9px 20px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--blue),#005bb5);transition:transform .25s,box-shadow .25s}
+.pill:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,113,227,.45)}
+
+/* 등장 애니메이션 */
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.d1{transition-delay:.12s!important}.d2{transition-delay:.24s!important}.d3{transition-delay:.36s!important}
+
+/* 히어로 */
+.hero{text-align:center;padding:calc(var(--nav) + env(safe-area-inset-top,0px) + 70px) 0 56px}
+.badge{display:inline-block;padding:6px 16px;border-radius:999px;font-size:13px;font-weight:600;color:var(--glow);background:rgba(41,151,255,.1);border:1px solid rgba(41,151,255,.3);margin-bottom:22px}
+h1{font-size:clamp(46px,10vw,92px);font-weight:800;letter-spacing:-2.5px;line-height:1.05}
+h1 .grad{background:linear-gradient(135deg,#fff 20%,var(--glow) 65%,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 em{font-style:normal;display:inline-block;margin-left:.08em;animation:smirk 4.5s 2.2s ease-in-out infinite}
+@keyframes smirk{0%,80%,100%{transform:none}88%{transform:rotate(-16deg) scale(1.18)}94%{transform:rotate(8deg)}}
+.sub{max-width:34em;margin:20px auto 32px;color:var(--mute);font-size:clamp(16px,2.4vw,20px)}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{padding:14px 28px;border-radius:999px;font-weight:700;font-size:15px;border:1px solid var(--line);background:var(--card);transition:transform .25s,border-color .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);border-color:rgba(41,151,255,.5)}
+.btn.main{border:0;background:linear-gradient(135deg,var(--blue),var(--purple));box-shadow:0 10px 32px -8px rgba(0,113,227,.7)}
+
+/* 슬라이드쇼 */
+.show{position:relative;margin-top:26px;border-radius:28px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(28,28,34,.85),rgba(10,10,14,.9));overflow:hidden;min-height:380px;text-align:left}
+.slide{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.05fr;gap:32px;align-items:center;padding:40px 48px 72px;opacity:0;visibility:hidden;transform:translateX(44px);transition:opacity .6s,transform .6s,visibility .6s}
+.slide.on{opacity:1;visibility:visible;transform:none}
+.slide.out{transform:translateX(-44px)}
+.slide small{color:var(--glow);font-weight:700;font-size:13px}
+.slide h3{font-size:clamp(24px,4vw,34px);letter-spacing:-.8px;margin:6px 0 10px;line-height:1.2}
+.slide p{color:var(--mute);max-width:24em}
+.mock{border-radius:18px;border:1px solid var(--line);background:#0a0a0e;padding:16px 18px;font-size:14px;box-shadow:0 20px 50px -20px rgba(41,151,255,.35)}
+.dots3{display:flex;gap:6px;margin-bottom:12px}.dots3 i{width:10px;height:10px;border-radius:50%;background:#2a2a30}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.8;color:#c9c9d1;white-space:pre-wrap}
+.code .k{color:#c792ea}.code .f{color:var(--glow)}.code .s{color:#8bd48b}
+.caret{display:inline-block;width:8px;height:15px;background:var(--glow);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.b{max-width:85%;padding:10px 14px;border-radius:16px;margin-bottom:10px;font-size:14px}
+.b.me{margin-left:auto;background:var(--blue);border-bottom-right-radius:4px}
+.b.ai{background:#1c1c22;border-bottom-left-radius:4px}
+.slide.on .b{animation:pop .5s both}.slide.on .b:nth-child(2){animation-delay:.5s}.slide.on .b:nth-child(3){animation-delay:1s}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.tier{display:flex;align-items:center;justify-content:space-between}
+.tier b{font-size:22px}.tier span{font-size:12px;font-weight:800;padding:4px 12px;border-radius:99px}
+.free{background:rgba(41,151,255,.14);color:var(--glow)}.paid{background:rgba(245,158,11,.14);color:var(--gold)}
+.ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:14px 22px}
+.dts{display:flex;gap:8px}.dts button{width:9px;height:9px;border-radius:9px;border:0;padding:0;background:#34343c;cursor:pointer;transition:width .3s,background .3s}
+.dts button.on{width:30px;background:var(--glow)}
+.arr button{width:38px;height:38px;margin-left:8px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:18px;cursor:pointer;transition:transform .2s,border-color .2s}
+.arr button:hover{transform:scale(1.1);border-color:var(--glow)}
+.bar{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--purple));transform:scaleX(0);transform-origin:left}
+.bar.run{animation:fill 5.5s linear forwards}
+.show:hover .bar{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+
+/* 섹션 */
+section{padding:88px 0 0}
+.hd{text-align:center;margin-bottom:40px}
+.tag{display:block;color:var(--glow);font-size:13px;font-weight:700;margin-bottom:8px}
+h2{font-size:clamp(30px,5vw,46px);letter-spacing:-1.2px;line-height:1.15}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.plan{position:relative;padding:32px 28px;border-radius:26px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .3s,border-color .3s,box-shadow .3s}
+.plan:hover{transform:translateY(-8px);border-color:rgba(41,151,255,.4)}
+.plan.pro{border-color:rgba(245,158,11,.45);box-shadow:0 0 60px -20px rgba(245,158,11,.4)}
+.plan.pro:hover{border-color:var(--gold)}
+.plan h3{font-size:24px;letter-spacing:-.5px}
+.plan .p{display:block;margin:4px 0 18px;font-weight:800;font-size:14px;color:var(--glow)}
+.plan.pro .p{color:var(--gold)}
+.plan ul{list-style:none;display:grid;gap:10px;color:#c9c9d1;font-size:15px}
+.plan li::before{content:"✓";margin-right:10px;color:var(--glow);font-weight:800}
+.plan.pro li::before{color:var(--gold)}
+.rec{position:absolute;top:20px;right:20px;font-size:12px;font-weight:800;padding:3px 12px;border-radius:99px;background:var(--gold);color:#1a1000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.os{position:relative;display:flex;flex-direction:column;gap:4px;padding:26px 22px;border-radius:22px;border:1px solid var(--line);background:var(--card);transition:transform .3s,border-color .3s}
+.os:hover{transform:translateY(-6px);border-color:rgba(41,151,255,.45)}
+.os .i{font-size:34px}.os b{font-size:18px}.os small{color:var(--mute)}
+.os .go{margin-top:14px;text-align:center;padding:11px;border-radius:12px;font-weight:700;font-size:14px;background:rgba(41,151,255,.14);color:var(--glow);transition:background .25s,color .25s}
+.os:hover .go{background:var(--blue);color:#fff}
+.os.me{border-color:var(--glow);box-shadow:0 0 50px -18px var(--glow)}
+.os.me::after{content:"내 기기";position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--glow);color:#00131f}
+.grid.duo{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));max-width:760px;margin:0 auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.step{padding:28px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.step span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-weight:800;margin-bottom:14px;background:linear-gradient(135deg,var(--blue),var(--purple))}
+.step h3{font-size:19px;margin-bottom:6px}.step p{color:var(--mute);font-size:15px}
+footer{margin-top:100px;padding:30px 0 44px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.req{max-width:440px;margin:18px auto 0;border-radius:18px;border:1px solid var(--line);background:var(--card);padding:6px 20px}
+.req summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.req summary::-webkit-details-marker{display:none}
+.req summary::after{content:"+";color:var(--glow);font-size:20px;transition:transform .25s}
+.req[open] summary::after{transform:rotate(45deg)}
+.req dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;padding:0 0 16px;font-size:14px}
+.req dt{color:var(--mute)}.req dd{color:#c9c9d1}
+.req h4{grid-column:1/-1;margin-top:6px;font-size:13px;color:var(--glow)}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);padding:12px 22px;border-radius:14px;background:#f5f5f7;color:#111;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9000;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{max-width:90vw;text-align:center}
+.dl{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dl[hidden]{display:none}
+.dlbox{position:relative;width:min(100%,380px);padding:34px 26px 28px;border-radius:24px;border:1px solid var(--line);background:#0e0e13;text-align:center;box-shadow:0 30px 80px -20px rgba(41,151,255,.4)}
+.dlbox h3{font-size:19px;margin-bottom:6px}
+.dlbox .x{position:absolute;top:12px;right:14px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:15px;cursor:pointer}
+.cnt{font-size:80px;line-height:1.1;font-weight:800;margin:14px 0 4px;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cnt.done{font-size:56px}
+.dlbox p{color:var(--mute);font-size:14px;margin-bottom:16px}
+.dlbox .btn{display:inline-block}
+.dlbox [hidden]{display:none!important}
+.dlbox span.how{color:var(--mute);text-decoration:none}
+.dlbox .how a{color:var(--glow);text-decoration:underline;font-weight:700}
+.dlbox .how{display:block;margin-top:14px;color:var(--glow);font-size:14px;text-decoration:underline}
+.apk{max-width:720px;margin:0 auto}
+.apk .note{margin-top:18px;color:var(--mute);font-size:14px;text-align:center}
+
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.sec-sub{color:var(--mute);margin-top:8px}
+.demo{max-width:560px;margin:0 auto}.demo .b{min-height:42px}
+.faq{max-width:720px;margin:0 auto;display:grid;gap:10px}
+.faq .req{max-width:none;margin:0}.req p{color:var(--mute);font-size:14px;padding:0 0 14px}
+.log{max-width:720px;margin:0 auto}.log div{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);color:#c9c9d1}.log b{color:var(--glow);min-width:56px}
+.act{display:flex;gap:10px;align-items:center}
+.burger{display:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:16px;cursor:pointer;place-items:center}
+.prog{position:fixed;left:0;right:0;top:calc(var(--nav) + env(safe-area-inset-top,0px));height:2px;z-index:1001;background:linear-gradient(90deg,var(--blue),var(--purple));transform:scaleX(0);transform-origin:left;pointer-events:none}
+.totop{position:fixed;right:18px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--text);font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:900}
+.totop.on{opacity:1;pointer-events:auto}.totop:hover{transform:translateY(-3px)}
+@media (max-width:760px){
+  .nav{padding-left:18px;padding-right:18px}.menu{display:none}.burger{display:grid}
+  .menu.open{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;padding:6px 18px 12px;background:rgba(0,0,0,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+  .menu.open a{display:block;padding:12px 0;font-size:16px}
+  .show{min-height:560px}
+  .slide{grid-template-columns:1fr;gap:18px;padding:28px 22px 76px;align-content:start}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01s!important}
+  html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><b><span class="grad">EduGuard</span></b><i></i></div>
+<div class="amb" aria-hidden="true"><i></i><i></i></div>
+
+<nav class="nav">
+  <a class="brand" href="#top"><span class="grad">EduGuard</span></a>
+  <ul class="menu" id="menu"><li><a href="#features">기능</a></li><li><a href="#start">시작하기</a></li><li><a href="#download">다운로드</a></li><li><a href="#apk">설치 방법</a></li><li><a href="#faq">FAQ</a></li></ul>
+  <div class="act"><a class="pill" href="#download">다운로드</a><button class="burger" id="burger" aria-label="메뉴" aria-expanded="false">☰</button></div>
+</nav>
+
+<main class="wrap" id="top">
+  <header class="hero">
+    <span class="badge rv">학교 · 학원 학생 관리</span>
+    <h1 class="rv d1"><span class="grad">EduGuard</span></h1>
+    <p class="sub rv d2">수업에 집중할 수 있게, 학생 기기의 검색을 차단하고 관리자 PC에서 한 번에 관리하세요.</p>
+    <div class="btns rv d3"><a class="btn main" href="#download">지금 다운로드</a><a class="btn" href="#features">기능 보기</a></div>
+
+    <div class="show rv d3" id="show" aria-roledescription="슬라이드쇼">
+      <div class="bar" id="bar"></div>
+
+      <article class="slide on">
+        <div><small>학생용 Android 앱</small><h3>수업 중엔 검색을 차단해요</h3><p>학생 기기에서 검색이 막혀 수업에 집중할 수 있어요.</p></div>
+        <div class="mock"><div class="dots3"><i></i><i></i><i></i></div><div class="b me">게임 공략 검색</div><div class="b ai">🚫 지금은 검색할 수 없어요</div></div>
+      </article>
+
+      <article class="slide">
+        <div><small>관리자용 Windows 앱</small><h3>관리자 PC에서 한눈에</h3><p>학생 기기의 차단 상태를 PC에서 확인하고 관리해요.</p></div>
+        <div class="mock"><div class="tier" style="padding:6px 0"><b style="font-size:15px">학생 기기 1</b><span class="free">차단 중</span></div><div class="tier" style="padding:6px 0"><b style="font-size:15px">학생 기기 2</b><span class="free">차단 중</span></div><div class="tier" style="padding:6px 0"><b style="font-size:15px">학생 기기 3</b><span class="paid">허용</span></div></div>
+      </article>
+
+      <article class="slide">
+        <div><small>두 가지 앱</small><h3>학생은 Android, 관리자는 Windows</h3><p>학생 기기에는 Android 앱, 선생님 PC에는 관리자 앱을 설치하세요.</p></div>
+        <div class="mock"><div class="tier"><b><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path fill="#3ddc84" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25zm10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg> 학생용</b><span class="free">Android</span></div><div class="tier" style="margin-top:14px"><b><svg width="20" height="20" viewBox="0 0 88 88" aria-hidden="true" style="vertical-align:-4px"><path fill="#00a4ef" d="M0 0h42v42H0zM46 0h42v42H46zM0 46h42v42H0zM46 46h42v42H46z"/></svg> 관리자용</b><span class="paid">Windows</span></div></div>
+      </article>
+
+      <div class="ctrl">
+        <div class="dts" id="dts"></div>
+        <div class="arr"><button id="prev" aria-label="이전">‹</button><button id="next" aria-label="다음">›</button></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="demo">
+    <div class="hd rv"><span class="tag">Demo</span><h2>이렇게 막아요</h2></div>
+    <div class="mock demo rv"><div class="dots3"><i></i><i></i><i></i></div>
+      <div class="b me" id="dq"></div>
+      <div class="b ai"><span id="da"></span><span class="caret"></span></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="hd rv"><span class="tag">Features</span><h2>EduGuard로 할 수 있는 일</h2></div>
+    <div class="plans">
+      <div class="plan rv d1"><h3>검색 차단</h3><span class="p">학생 기기</span>
+        <ul><li>수업 중 검색 차단</li><li>학생 기기에서 바로 적용</li></ul></div>
+      <div class="plan rv d1"><h3>관리자 앱</h3><span class="p">Windows</span>
+        <ul><li>PC에서 학생 기기 관리</li><li>차단 상태를 한눈에 확인</li></ul></div>
+      <div class="plan rv d2"><h3>학생용 앱</h3><span class="p">Android</span>
+        <ul><li>휴대폰·태블릿에 설치</li><li>가볍게 실행되는 앱</li></ul></div>
+      <div class="plan rv d3"><h3>학교 · 학원용</h3><span class="p">교육 현장</span>
+        <ul><li>여러 학생을 한 번에 관리</li><li>수업 집중도 향상</li></ul></div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="hd rv"><span class="tag">Quick Start</span><h2>3단계로 시작하기</h2></div>
+    <div class="steps">
+      <div class="step rv d1"><span>1</span><h3>관리자 앱 설치</h3><p>선생님 PC에 Windows 관리자 앱을 설치하세요.</p></div>
+      <div class="step rv d2"><span>2</span><h3>학생 앱 설치</h3><p>학생 기기에 Android용 EduGuard 앱을 설치하세요.</p></div>
+      <div class="step rv d3"><span>3</span><h3>검색 차단하기</h3><p>관리자 앱에서 학생 기기의 검색 차단을 관리하세요.</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="hd rv"><span class="tag">Download</span><h2>앱 다운로드</h2></div>
+    <div class="grid duo" id="cards">
+      <a class="os rv d1" data-os="android" href="#" data-url="https://github.com/project-sigma-ai/apk/releases/download/apk/app.apk"><span class="i"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px"><path fill="#3ddc84" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25zm10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg></span><b>EduGuard 학생용</b><small>Android · .apk 설치 파일</small><span class="go">Android용 다운로드</span></a>
+      <a class="os rv d2" data-os="windows" href="#"><span class="i"><svg width="40" height="40" viewBox="0 0 88 88" aria-hidden="true"><path fill="#00a4ef" d="M0 0h42v42H0zM46 0h42v42H46zM0 46h42v42H0zM46 46h42v42H46z"/></svg></span><b>EduGuard 관리자용</b><small>Windows · 관리자 앱</small><span class="go">Windows용 다운로드</span></a>
+    </div>
+  </section>
+
+  <section id="apk">
+    <div class="hd rv"><span class="tag">Install</span><h2>APK 설치 방법</h2></div>
+    <div class="steps apk">
+      <div class="step rv d1"><span>1</span><h3>APK 파일 열기</h3><p>다운로드가 끝나면 알림창이나 내 파일 앱의 다운로드 폴더에서 app.apk를 눌러요.</p></div>
+      <div class="step rv d2"><span>2</span><h3>출처 허용하기</h3><p>"보안상 설치할 수 없어요" 같은 안내가 뜨면 설정으로 이동해서, 방금 연 브라우저(또는 내 파일 앱)의 "이 출처 허용"을 켜요.</p></div>
+      <div class="step rv d3"><span>3</span><h3>설치하고 열기</h3><p>다시 뒤로 가서 설치를 누르고, 끝나면 열기를 눌러요. 기기에 따라 경고가 뜨면 "무시하고 설치"를 선택해요.</p></div>
+    </div>
+    <p class="note rv">메뉴 이름은 기기(삼성, 픽셀 등)와 Android 버전마다 조금 달라요. 설치 후에는 허용을 다시 꺼도 돼요. 더 자세한 안내는 <a href="https://project-eduguard.github.io/how-to-install-EDUGUARD/" target="_blank" rel="noopener" style="color:var(--glow);text-decoration:underline">설치 방법 사이트</a>에서 볼 수 있어요.</p>
+  </section>
+
+  <section id="faq">
+    <div class="hd rv"><span class="tag">FAQ</span><h2>자주 묻는 질문</h2></div>
+    <div class="faq">
+      <details class="req rv"><summary>EduGuard는 어떤 앱인가요?</summary><p>학교·학원에서 학생 기기의 검색을 차단하고 관리하기 위한 앱이에요.</p></details>
+      <details class="req rv"><summary>학생용 앱과 관리자용 앱은 뭐가 달라요?</summary><p>학생용은 학생 기기에 설치하는 Android 앱이고, 관리자용은 선생님 PC에서 쓰는 Windows 앱이에요.</p></details>
+      <details class="req rv"><summary>어떤 운영체제를 지원하나요?</summary><p>학생용 앱은 Android, 관리자용 앱은 Windows를 지원해요.</p></details>
+      <details class="req rv"><summary>어디서 설치 파일을 받나요?</summary><p>이 페이지의 다운로드 섹션에서 Android용과 Windows용을 각각 받을 수 있어요.</p></details>
+    </div>
+  </section>
+
+  <section id="log">
+    <div class="hd rv"><span class="tag">Changelog</span><h2>업데이트 내역</h2></div>
+    <div class="log rv"><div><b>v1.0</b><span>EduGuard 첫 공개 · Android 학생용 앱, Windows 관리자용 앱</span></div></div>
+  </section>
+
+  <footer><span>© 2026 EduGuard</span><a href="#top">맨 위로</a></footer>
+</main>
+<div class="dl" id="dl" role="dialog" aria-modal="true" aria-labelledby="dlt" hidden>
+  <div class="dlbox">
+    <button class="x" id="dlx" aria-label="닫기">✕</button>
+    <h3 id="dlt">EduGuard 학생용 다운로드</h3>
+    <div class="cnt" id="cnt">5</div>
+    <p id="dlp">잠시만 기다려 주세요. 곧 다운로드 링크가 나와요</p>
+    <a class="btn main" id="dla" href="#" hidden>APK 다운로드</a>
+    <span class="how" id="dlh">설치 방법을 잘 모르시겠나요? <a href="https://project-eduguard.github.io/how-to-install-EDUGUARD/" target="_blank" rel="noopener">설치 방법 보기</a></span>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<button class="totop" id="totop" aria-label="맨 위로">↑</button>
+
+<script>
+document.documentElement.classList.add('js');
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 스플래시
+  var sp=document.getElementById('splash');
+  setTimeout(function(){sp.classList.add('off')},reduce?100:2000);
+
+  // 스크롤 등장
+  var rv=[].slice.call(document.querySelectorAll('.rv'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+    rv.forEach(function(el){io.observe(el)});
+  }else rv.forEach(function(el){el.classList.add('in')});
+
+  // 슬라이드쇼
+  var show=document.getElementById('show'),bar=document.getElementById('bar'),
+      sl=[].slice.call(document.querySelectorAll('.slide')),dt=document.getElementById('dts'),i=0,t;
+  var dots=sl.map(function(_,k){var b=document.createElement('button');b.setAttribute('aria-label',(k+1)+'번 슬라이드');b.onclick=function(){go(k)};dt.appendChild(b);return b});
+  function go(n){
+    var p=i;i=(n+sl.length)%sl.length;
+    sl.forEach(function(s,k){s.classList.remove('out');s.classList.toggle('on',k===i);if(k===p&&k!==i)s.classList.add('out')});
+    dots.forEach(function(d,k){d.classList.toggle('on',k===i)});
+    if(!reduce){bar.classList.remove('run');void bar.offsetWidth;bar.classList.add('run');
+      clearTimeout(t);t=setTimeout(function(){show.matches(':hover')||show.contains(document.activeElement)?go(i):go(i+1)},5500)}
+  }
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  var x0=null;
+  show.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  show.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)go(i+(d<0?1:-1));x0=null});
+  go(0);
+
+  // 내 기기 표시
+  var ua=navigator.userAgent||'',os=/android/i.test(ua)?'android':/iphone|ipad|ipod/i.test(ua)?'ios':/mac/i.test(ua)?'mac':/win/i.test(ua)?'windows':'';
+  var me=document.querySelector('.os[data-os="'+os+'"]');
+  if(me){me.classList.add('me');me.parentNode.insertBefore(me,me.parentNode.firstChild)}
+
+  // 모바일 메뉴
+  var bg=document.getElementById('burger'),mn=document.getElementById('menu');
+  bg.onclick=function(){var o=mn.classList.toggle('open');bg.setAttribute('aria-expanded',o)};
+  mn.addEventListener('click',function(e){if(e.target.tagName==='A'){mn.classList.remove('open');bg.setAttribute('aria-expanded',false)}});
+
+  // 스크롤 진행 바 · 맨 위로
+  var pr=document.getElementById('prog'),tp=document.getElementById('totop');
+  function sc(){var h=document.documentElement.scrollHeight-innerHeight,y=scrollY;pr.style.transform='scaleX('+(h>0?Math.min(y/h,1):0)+')';tp.classList.toggle('on',y>600)}
+  addEventListener('scroll',sc,{passive:true});sc();
+  tp.onclick=function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'})};
+
+  // 라이브 타이핑 데모
+  var dq=document.getElementById('dq'),da=document.getElementById('da'),qi=0,
+  qa=[['게임 공략 검색','🚫 수업 중에는 검색할 수 없어요'],['유튜브 검색','🚫 지금은 검색이 차단되어 있어요'],['숙제 답 검색','🚫 관리자가 검색을 차단했어요']];
+  function ty(el,txt,done){var a=Array.from(txt),n=0;el.textContent='';(function st(){el.textContent=a.slice(0,++n).join('');n<a.length?setTimeout(st,45):setTimeout(done,500)})()}
+  function cyc(){var q=qa[qi++%qa.length];da.textContent='';ty(dq,q[0],function(){ty(da,q[1],function(){setTimeout(cyc,2400)})})}
+  if(reduce){dq.textContent=qa[0][0];da.textContent=qa[0][1]}else cyc();
+
+  // 다운로드 창 (5초 카운트) · 안내 메시지
+  var ts=document.getElementById('toast'),tt;
+  function toast(m){ts.textContent=m;ts.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){ts.classList.remove('on')},3500)}
+  var dl=document.getElementById('dl'),cnt=document.getElementById('cnt'),dlp=document.getElementById('dlp'),
+      dla=document.getElementById('dla'),dlh=document.getElementById('dlh'),dlx=document.getElementById('dlx'),ct,opener=null;
+  function openDl(from){
+    opener=from;var n=5;
+    dl.hidden=false;cnt.className='cnt';cnt.textContent=n;dlp.textContent='잠시만 기다려 주세요. 곧 다운로드 링크가 나와요';
+    dla.hidden=true;dla.removeAttribute('href');dlx.focus();
+    clearInterval(ct);
+    ct=setInterval(function(){
+      n--;
+      if(n>0){cnt.textContent=n;return}
+      clearInterval(ct);
+      cnt.className='cnt done';cnt.textContent='준비 완료!';dlp.textContent='아래 버튼을 눌러 설치 파일을 받으세요';
+      dla.href=opener.getAttribute('data-url');dla.hidden=false;dla.focus();
+    },1000);
+  }
+  function closeDl(){clearInterval(ct);dl.hidden=true;if(opener)opener.focus()}
+  dlx.onclick=closeDl;
+  dla.addEventListener('click',function(){window.open('https://project-eduguard.github.io/how-to-install-EDUGUARD/','_blank','noopener')});
+  dl.addEventListener('click',function(e){if(e.target===dl)closeDl()});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&!dl.hidden)closeDl()});
+  document.querySelectorAll('.os').forEach(function(c){c.addEventListener('click',function(e){
+    var k=c.getAttribute('data-os');
+    if(k==='android'){e.preventDefault();openDl(c)}
+    else if(k==='windows'){e.preventDefault();toast('아직 제작중입니다. 관심 가져주셔서 감사합니다!')}
+  })});
+})();
+</script>
+</body>
+</html>

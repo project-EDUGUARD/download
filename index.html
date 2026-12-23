@@ -253,8 +253,8 @@ footer{margin-top:100px;padding:30px 0 44px;border-top:1px solid var(--line);col
   <section id="download">
     <div class="hd rv"><span class="tag">Download</span><h2>앱 다운로드</h2></div>
     <div class="grid duo" id="cards">
-      <a class="os rv d1" data-os="android" href="#" data-url="https://github.com/project-sigma-ai/apk/releases/download/untagged-da0916393057558b7cb6/app-debug.apk"><span class="i"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px"><path fill="#3ddc84" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25zm10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg></span><b>EduGuard 학생용</b><small>Android · .apk 설치 파일</small><span class="go">Android용 다운로드</span></a>
-      <a class="os rv d2" data-os="windows" href="#"><span class="i"><svg width="40" height="40" viewBox="0 0 88 88" aria-hidden="true"><path fill="#00a4ef" d="M0 0h42v42H0zM46 0h42v42H46zM0 46h42v42H0zM46 46h42v42H46z"/></svg></span><b>EduGuard 관리자용</b><small>Windows · 관리자 앱</small><span class="go">Windows용 다운로드</span></a>
+      <a class="os rv d1" data-os="android" href="#" data-url="https://github.com/project-EDUGUARD/apks/releases/download/v1.0/app.apk"><span class="i"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px"><path fill="#3ddc84" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25zm10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg></span><b>EduGuard 학생용</b><small>Android · .apk 설치 파일</small><span class="go">Android용 다운로드</span></a>
+      <a class="os rv d2" data-os="windows" href="#" data-url="https://github.com/project-EDUGUARD/apks/releases/download/v1.0/Installer.exe"><span class="i"><svg width="40" height="40" viewBox="0 0 88 88" aria-hidden="true"><path fill="#00a4ef" d="M0 0h42v42H0zM46 0h42v42H46zM0 46h42v42H0zM46 46h42v42H46z"/></svg></span><b>EduGuard 관리자용</b><small>Windows · .exe 설치 파일</small><span class="go">Windows용 다운로드</span></a>
     </div>
   </section>
 
@@ -358,10 +358,12 @@ document.documentElement.classList.add('js');
   // 다운로드 창 (5초 카운트) · 안내 메시지
   var ts=document.getElementById('toast'),tt;
   function toast(m){ts.textContent=m;ts.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){ts.classList.remove('on')},3500)}
-  var dl=document.getElementById('dl'),cnt=document.getElementById('cnt'),dlp=document.getElementById('dlp'),
+  var dl=document.getElementById('dl'),dlt=document.getElementById('dlt'),cnt=document.getElementById('cnt'),dlp=document.getElementById('dlp'),
       dla=document.getElementById('dla'),dlh=document.getElementById('dlh'),dlx=document.getElementById('dlx'),ct,opener=null;
   function openDl(from){
-    opener=from;var n=5;
+    opener=from;var n=5,k=from.getAttribute('data-os');
+    dlt.textContent=k==='windows'?'EduGuard 관리자용 다운로드':'EduGuard 학생용 다운로드';
+    dla.textContent=k==='windows'?'EXE 다운로드':'APK 다운로드';
     dl.hidden=false;cnt.className='cnt';cnt.textContent=n;dlp.textContent='잠시만 기다려 주세요. 곧 다운로드 링크가 나와요';
     dla.hidden=true;dla.removeAttribute('href');dlx.focus();
     clearInterval(ct);
@@ -380,8 +382,7 @@ document.documentElement.classList.add('js');
   addEventListener('keydown',function(e){if(e.key==='Escape'&&!dl.hidden)closeDl()});
   document.querySelectorAll('.os').forEach(function(c){c.addEventListener('click',function(e){
     var k=c.getAttribute('data-os');
-    if(k==='android'){e.preventDefault();openDl(c)}
-    else if(k==='windows'){e.preventDefault();toast('아직 제작중입니다. 관심 가져주셔서 감사합니다!')}
+    if(k==='android'||k==='windows'){e.preventDefault();openDl(c)}
   })});
 })();
 </script>
